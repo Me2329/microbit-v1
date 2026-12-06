@@ -1,15 +1,20 @@
-function Check_Extension_Guard () {
+function Check_Extension_Guard() {
+    
     let Extension_Conflict = 0
     if (Extension_Conflict == 1) {
         Reflash_Required = 1
         Error_Reflash_Required()
     }
+    
     if (Bluetooth_Enabled == 1 && Datalogger_Enabled == 1 && Extension_Conflict == 1) {
         Reflash_Required = 1
         Error_Reflash_Required()
     }
+    
 }
-function User_system_glitched () {
+
+function User_system_glitched() {
+    
     Error_Count += 1
     Last_Error_Code = 103
     Record_Event("ERR_103", "User system glitched")
@@ -26,10 +31,13 @@ function User_system_glitched () {
     basic.pause(500)
     basic.clearScreen()
 }
-function Is_Dual_User_Conflict () {
+
+function Is_Dual_User_Conflict() {
     return Arthur == 1 && Root == 1
 }
-function Error_Virus () {
+
+function Error_Virus() {
+    
     Error_Count += 1
     Last_Error_Code = 104
     Record_Event("ERR_104", "Virus signature triggered")
@@ -46,7 +54,9 @@ function Error_Virus () {
     basic.pause(500)
     basic.clearScreen()
 }
-function Error_Logger_Full () {
+
+function Error_Logger_Full() {
+    
     Error_Count += 1
     Last_Error_Code = 203
     Record_Event("ERR_203", "Datalogger buffer full")
@@ -58,19 +68,26 @@ function Error_Logger_Full () {
     basic.pause(400)
     basic.clearScreen()
 }
-function Should_Run_Diagnostics () {
+
+function Should_Run_Diagnostics(): boolean {
     return input.logoIsPressed()
 }
-function Tone_Boot_Chime () {
+
+function Tone_Boot_Chime() {
     music.play(music.stringPlayable("E F G A B C5 C5 C5 ", 200), music.PlaybackMode.UntilDone)
 }
-function Record_Event (tag: string, detail: string) {
+
+function Record_Event(tag: string, detail: string) {
+    
     Log_Counter += 1
 }
-function Broadcast_Serial_Line (line: string) {
-	
+
+function Broadcast_Serial_Line(line: string) {
+    
 }
-function Kernel_Panic_Dump () {
+
+function Kernel_Panic_Dump() {
+    
     Error_Count += 1
     Last_Error_Code = 999
     Record_Event("PANIC_999", "Kernel panic invoked")
@@ -83,10 +100,13 @@ function Kernel_Panic_Dump () {
     basic.pause(500)
     basic.clearScreen()
 }
-function Tone_Warn_Beep () {
+
+function Tone_Warn_Beep() {
     music.play(music.tonePlayable(262, music.beat(BeatFraction.Quarter)), music.PlaybackMode.UntilDone)
 }
-function Error_Root_User_Login () {
+
+function Error_Root_User_Login() {
+    
     Error_Count += 1
     Last_Error_Code = 102
     Record_Event("ERR_102", "Root required for easter egg")
@@ -94,16 +114,21 @@ function Error_Root_User_Login () {
     Tone_Warn_Beep()
     basic.showString("Please login as a Root user for this easter egg because it needs Root level acces ")
 }
-function Is_Arthur_Active () {
+
+function Is_Arthur_Active() {
     return Arthur == 1 && Root == 0
 }
-function Init_Subsystems_v1 () {
+
+function Init_Subsystems_v1() {
+    
     Bluetooth_Enabled = 0
     Datalogger_Enabled = 0
     Record_Event("SUBSYS_INIT", "v1.0 flags checked")
     Broadcast_Serial_Line("[v1.0] Subsystems initialized")
 }
-function Error_Reflash_Required () {
+
+function Error_Reflash_Required() {
+    
     Error_Count += 1
     Last_Error_Code = 200
     Reflash_Required = 1
@@ -129,13 +154,17 @@ function Error_Reflash_Required () {
         basic.pause(300)
     }
 }
-function Is_Root_Active () {
+
+function Is_Root_Active() {
     return Root == 1
 }
-function Tone_Error_Siren () {
+
+function Tone_Error_Siren() {
     music.play(music.createSoundExpression(WaveShape.Sine, 5000, 5000, 255, 255, 5000, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
 }
-function Switch_To_Arthur () {
+
+function Switch_To_Arthur() {
+    
     Root = 0
     Arthur = 1
     User_Session_Id += 1
@@ -147,16 +176,21 @@ function Switch_To_Arthur () {
     basic.clearScreen()
     Tone_Ack_Beep()
 }
-function Tone_Halt_Alert () {
+
+function Tone_Halt_Alert() {
     music.play(music.createSoundExpression(WaveShape.Sine, 3500, 1200, 255, 255, 1200, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
 }
-function Tone_Sound_Test () {
+
+function Tone_Sound_Test() {
     music.play(music.stringPlayable("C E B C5 F D A G ", 50), music.PlaybackMode.UntilDone)
 }
-function Should_Switch_Root () {
+
+function Should_Switch_Root(): boolean {
     return input.buttonIsPressed(Button.B)
 }
-function Error_2_users_logged_in_at_the_same_time () {
+
+function Error_2_users_logged_in_at_the_same_time() {
+    
     Error_Count += 1
     Last_Error_Code = 101
     Record_Event("ERR_101", "2 users logged in")
@@ -173,17 +207,19 @@ function Error_2_users_logged_in_at_the_same_time () {
     basic.pause(500)
     basic.clearScreen()
 }
-function System_Diagnostics () {
+
+function System_Diagnostics() {
+    
     Diagnostic_Mode = 1
     Record_Event("DIAG_RUN", "Diagnostics started")
     Broadcast_Serial_Line("DIAG: Temp, light, errors, user state")
     basic.showString("DIAG")
     basic.pause(300)
-    basic.showString("T:" + ("" + input.temperature()) + "C")
+    basic.showString("T:" + ("" + ("" + input.temperature())) + "C")
     basic.pause(300)
-    basic.showString("L:" + ("" + input.lightLevel()))
+    basic.showString("L:" + ("" + ("" + input.lightLevel())))
     basic.pause(300)
-    basic.showString("E:" + ("" + Error_Count))
+    basic.showString("E:" + ("" + ("" + Error_Count)))
     basic.pause(300)
     if (Root == 1) {
         basic.showString("U:ROOT")
@@ -192,11 +228,14 @@ function System_Diagnostics () {
     } else {
         basic.showString("U:NONE")
     }
+    
     basic.pause(300)
     basic.clearScreen()
     Diagnostic_Mode = 0
 }
-function EasterEgg () {
+
+function EasterEgg() {
+    
     Easter_Egg_Unlocked = 1
     Record_Event("EASTER_EGG", "Root EasterEgg executed")
     Broadcast_Serial_Line("EASTER EGG: Root animation unlocked")
@@ -350,7 +389,7 @@ function EasterEgg () {
         `)
     basic.clearScreen()
     basic.pause(500)
-    // Y
+    //  Y
     basic.showLeds(`
         # # # . #
         . . # . #
@@ -361,19 +400,25 @@ function EasterEgg () {
     basic.pause(400)
     basic.clearScreen()
 }
-function Is_Virus_Condition () {
+
+function Is_Virus_Condition() {
     return Arthur + Root >= 2 && Error_Count >= 3
 }
-function Tone_Login_Chime () {
+
+function Tone_Login_Chime() {
     music.play(music.stringPlayable("- E A G F - C5 - ", 200), music.PlaybackMode.UntilDone)
 }
-function Should_Trigger_EasterEgg () {
+
+function Should_Trigger_EasterEgg(): boolean {
     return input.buttonIsPressed(Button.AB)
 }
-function Is_User_State_Invalid () {
+
+function Is_User_State_Invalid() {
     return Arthur < 0 || Root < 0 || Arthur == 0 && Root == 0
 }
-function Error_Bluetooth_Link () {
+
+function Error_Bluetooth_Link() {
+    
     Error_Count += 1
     Last_Error_Code = 202
     Record_Event("ERR_202", "Bluetooth link fault")
@@ -385,10 +430,13 @@ function Error_Bluetooth_Link () {
     basic.pause(400)
     basic.clearScreen()
 }
-function Tone_Static_Burst () {
+
+function Tone_Static_Burst() {
     music.play(music.createSoundExpression(WaveShape.Noise, 2955, 276, 255, 255, 2000, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
 }
-function Error_Memory_Low () {
+
+function Error_Memory_Low() {
+    
     Error_Count += 1
     Last_Error_Code = 201
     Record_Event("ERR_201", "Low memory warning")
@@ -400,7 +448,9 @@ function Error_Memory_Low () {
     basic.pause(400)
     basic.clearScreen()
 }
-function Root_Login () {
+
+function Root_Login() {
+    
     Root = 1
     Arthur = 0
     User_Session_Id += 1
@@ -416,7 +466,9 @@ function Root_Login () {
     basic.clearScreen()
     Tone_Login_Chime()
 }
-function Boot_Sequence () {
+
+function Boot_Sequence() {
+    
     Root = 0
     Arthur = 0
     music.setBuiltInSpeakerEnabled(true)
@@ -680,7 +732,9 @@ function Boot_Sequence () {
     Record_Event("BOOT_COMPLETE", "Arthur logged in")
     Broadcast_Serial_Line("BOOT COMPLETE: MicroBIT OS v1.0 ready (user=Arthur)")
 }
-function Error_Permission_Denied () {
+
+function Error_Permission_Denied() {
+    
     Error_Count += 1
     Last_Error_Code = 204
     Record_Event("ERR_204", "Permission denied")
@@ -692,12 +746,15 @@ function Error_Permission_Denied () {
     basic.pause(400)
     basic.clearScreen()
 }
-function Tone_Ack_Beep () {
+
+function Tone_Ack_Beep() {
     music.play(music.tonePlayable(587, music.beat(BeatFraction.Eighth)), music.PlaybackMode.UntilDone)
 }
-function Tone_Ready_Chime () {
+
+function Tone_Ready_Chime() {
     music.play(music.stringPlayable("A B C5 A B C5 B A ", 200), music.PlaybackMode.UntilDone)
 }
+
 let Loop_Cycles = 0
 let Uptime_Ticks = 0
 let System_Booted = 0
@@ -714,7 +771,8 @@ let Reflash_Required = 0
 let Safe_Mode = 0
 let User_Session_Id = 1001
 Boot_Sequence()
-basic.forever(function () {
+basic.forever(function on_forever() {
+    
     Uptime_Ticks += 1
     Loop_Cycles += 1
     if (Should_Switch_Root()) {
@@ -723,41 +781,52 @@ basic.forever(function () {
         } else {
             Root_Login()
         }
+        
         basic.pause(250)
     }
+    
     if (Should_Trigger_EasterEgg()) {
         if (Is_Root_Active()) {
             EasterEgg()
         } else {
             Error_Root_User_Login()
         }
+        
         basic.pause(250)
     }
+    
     if (Should_Run_Diagnostics()) {
         System_Diagnostics()
         basic.pause(250)
     }
+    
     if (Is_Dual_User_Conflict()) {
         Error_2_users_logged_in_at_the_same_time()
     }
+    
     if (Is_User_State_Invalid()) {
         User_system_glitched()
     }
+    
     if (Is_Virus_Condition()) {
         Error_Virus()
     }
-    if (input.buttonIsPressed(Button.A) && !(input.buttonIsPressed(Button.B))) {
+    
+    if (input.buttonIsPressed(Button.A) && !input.buttonIsPressed(Button.B)) {
         if (Is_Root_Active()) {
             basic.showString("ROOT")
         } else if (Is_Arthur_Active()) {
             basic.showString("ARTHUR")
         }
+        
         basic.clearScreen()
         basic.pause(200)
     }
+    
     if (Loop_Cycles % 500 == 0) {
-        Record_Event("HEARTBEAT", "Alive cycle " + ("" + Loop_Cycles))
-        Broadcast_Serial_Line("HEARTBEAT cycle=" + ("" + Loop_Cycles))
+        Record_Event("HEARTBEAT", "Alive cycle " + ("" + ("" + Loop_Cycles)))
+        Broadcast_Serial_Line("HEARTBEAT cycle=" + ("" + ("" + Loop_Cycles)))
     }
+    
     basic.pause(50)
 })

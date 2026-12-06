@@ -57,11 +57,9 @@ def Error_Logger_Full():
     basic.clear_screen()
 def Should_Run_Diagnostics():
     return input.logo_is_pressed()
-
 def Tone_Boot_Chime():
     music.play(music.string_playable("E F G A B C5 C5 C5 ", 200),
         music.PlaybackMode.UNTIL_DONE)
-
 def Record_Event(tag: str, detail: str):
     global Log_Counter
     Log_Counter += 1
@@ -95,7 +93,6 @@ def Is_Arthur_Active():
     return Arthur == 1 and Root == 0
 def Init_Subsystems_v1():
     global Bluetooth_Enabled, Datalogger_Enabled
-    
     Bluetooth_Enabled = 0
     Datalogger_Enabled = 0
     Record_Event("SUBSYS_INIT", "v1.0 flags checked")
@@ -164,7 +161,6 @@ def Tone_Sound_Test():
         music.PlaybackMode.UNTIL_DONE)
 def Should_Switch_Root():
     return input.button_is_pressed(Button.B)
-
 def Error_2_users_logged_in_at_the_same_time():
     global Error_Count, Last_Error_Code
     Error_Count += 1
@@ -204,7 +200,6 @@ def System_Diagnostics():
     basic.pause(300)
     basic.clear_screen()
     Diagnostic_Mode = 0
-
 def EasterEgg():
     global Easter_Egg_Unlocked
     Easter_Egg_Unlocked = 1
@@ -413,7 +408,6 @@ def Error_Memory_Low():
     basic.show_string("ERR 201: LOW MEM")
     basic.pause(400)
     basic.clear_screen()
-
 def Root_Login():
     global Root, Arthur, User_Session_Id
     Root = 1
@@ -430,7 +424,6 @@ def Root_Login():
     basic.show_string("Welcome to MicroBIT OS")
     basic.clear_screen()
     Tone_Login_Chime()
-
 def Boot_Sequence():
     global Root, Arthur, System_Booted
     Root = 0
@@ -728,9 +721,7 @@ Bluetooth_Enabled = 0
 Reflash_Required = 0
 Safe_Mode = 0
 User_Session_Id = 1001
-
 Boot_Sequence()
-
 
 def on_forever():
     global Uptime_Ticks, Loop_Cycles
