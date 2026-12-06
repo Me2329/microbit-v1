@@ -1,108 +1,118 @@
-function Check_Extension_Guard() {
-    
-    let Extension_Conflict = 0
-    if (Extension_Conflict == 1) {
-        Reflash_Required = 1
-        Error_Reflash_Required()
-    }
-    
-    if (Bluetooth_Enabled == 1 && Datalogger_Enabled == 1 && Extension_Conflict == 1) {
-        Reflash_Required = 1
-        Error_Reflash_Required()
-    }
-    
-}
-
-function User_system_glitched() {
-    
-    Error_Count += 1
-    Last_Error_Code = 103
-    Record_Event("ERR_103", "User system glitched")
-    Broadcast_Serial_Line("ERR 103: User system glitched - no users found")
-    Tone_Error_Siren()
-    basic.showIcon(IconNames.Sad)
-    basic.showString("Error has been detected")
-    basic.pause(500)
-    basic.clearScreen()
-    basic.showString("Error: The user system has glitched! No users found!")
-    basic.pause(500)
-    basic.clearScreen()
-    basic.showString("Please restart or reset the MicroBIT")
-    basic.pause(500)
-    basic.clearScreen()
-}
-
-function Is_Dual_User_Conflict() {
-    return Arthur == 1 && Root == 1
-}
-
-function Error_Virus() {
-    
-    Error_Count += 1
-    Last_Error_Code = 104
-    Record_Event("ERR_104", "Virus signature triggered")
-    Broadcast_Serial_Line("ERR 104: Virus alert triggered")
-    Tone_Error_Siren()
-    basic.showIcon(IconNames.Sad)
-    basic.showString("Virus has been detected")
-    basic.pause(500)
-    basic.clearScreen()
-    basic.showString("DATA may be irrecoverable")
-    basic.pause(500)
-    basic.clearScreen()
-    basic.showString("Please Reset ur microbit to factory settings so u wont expose ur data or try restarting")
-    basic.pause(500)
-    basic.clearScreen()
-}
-
-function Error_Logger_Full() {
-    
-    Error_Count += 1
-    Last_Error_Code = 203
-    Record_Event("ERR_203", "Datalogger buffer full")
-    Broadcast_Serial_Line("ERR 203: Datalogger storage full")
-    Tone_Warn_Beep()
-    basic.showIcon(IconNames.Skull)
-    basic.pause(400)
-    basic.showString("ERR 203: LOG FULL")
-    basic.pause(400)
-    basic.clearScreen()
-}
-
-function Should_Run_Diagnostics(): boolean {
-    return input.logoIsPressed()
-}
-
+//  ==============================================================================
+//  MicroBIT OS v1.0 - Cleaned MakeCode Python Build
+//  Target: BBC micro:bit V2.0 | MakeCode Python
+//  ==============================================================================
+//  ------------------------------------------------------------------------------
+//  GLOBAL SYSTEM STATE & FLAGS
+//  ------------------------------------------------------------------------------
+let Root = 0
+let Arthur = 0
+let System_Booted = 0
+let Extension_Conflict = 0
+let Reflash_Required = 0
+let Bluetooth_Enabled = 0
+let Datalogger_Enabled = 0
+let Log_Counter = 0
+let Error_Count = 0
+let Uptime_Ticks = 0
+let Diagnostic_Mode = 0
+let Safe_Mode = 0
+let Last_Error_Code = 0
+let User_Session_Id = 1001
+let Easter_Egg_Unlocked = 0
+let Loop_Cycles = 0
+//  ------------------------------------------------------------------------------
+//  SOUND & TONE HELPERS
+//  ------------------------------------------------------------------------------
 function Tone_Boot_Chime() {
     music.play(music.stringPlayable("E F G A B C5 C5 C5 ", 200), music.PlaybackMode.UntilDone)
 }
 
+function Tone_Sound_Test() {
+    music.play(music.stringPlayable("C E B C5 F D A G ", 50), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Login_Chime() {
+    music.play(music.stringPlayable("- E A G F - C5 - ", 200), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Ready_Chime() {
+    music.play(music.stringPlayable("A B C5 A B C5 B A ", 200), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Ack_Beep() {
+    music.play(music.tonePlayable(587, music.beat(BeatFraction.Eighth)), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Warn_Beep() {
+    music.play(music.tonePlayable(262, music.beat(BeatFraction.Quarter)), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Error_Siren() {
+    music.play(music.createSoundExpression(WaveShape.Sine, 5000, 5000, 255, 255, 5000, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Static_Burst() {
+    music.play(music.createSoundExpression(WaveShape.Noise, 2955, 276, 255, 255, 2000, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
+}
+
+function Tone_Halt_Alert() {
+    music.play(music.createSoundExpression(WaveShape.Sine, 3500, 1200, 255, 255, 1200, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
+}
+
+//  ------------------------------------------------------------------------------
+//  LOGGING & SERIAL / EXTENSION HOOKS
+//  ------------------------------------------------------------------------------
 function Record_Event(tag: string, detail: string) {
     
     Log_Counter += 1
 }
 
+//  Uncomment when datalogger is active:
+//  datalogger.log(datalogger.create_cv("event", tag), datalogger.create_cv("detail", detail), datalogger.create_cv("count", Log_Counter))
 function Broadcast_Serial_Line(line: string) {
+    //  Uncomment when bluetooth is active:
+    //  bluetooth.uart_write_line(line)
     
 }
 
-function Kernel_Panic_Dump() {
+function Init_Subsystems_v1() {
+    
+    Bluetooth_Enabled = 0
+    Datalogger_Enabled = 0
+    Record_Event("SUBSYS_INIT", "v1.0 flags checked")
+    Broadcast_Serial_Line("[v1.0] Subsystems initialized")
+}
+
+//  ------------------------------------------------------------------------------
+//  ERROR HANDLERS
+//  ------------------------------------------------------------------------------
+function Show_Error_Screen(code: number, title: string, detail: string, fix_msg: string, icon: number, siren: boolean) {
     
     Error_Count += 1
-    Last_Error_Code = 999
-    Record_Event("PANIC_999", "Kernel panic invoked")
-    Broadcast_Serial_Line("KERNEL PANIC 999: Halting non-root/invalid state")
-    Tone_Static_Burst()
-    basic.showIcon(IconNames.Skull)
-    basic.showString("KERNEL PANIC")
+    Last_Error_Code = code
+    Record_Event("ERR_" + ("" + code), detail)
+    Broadcast_Serial_Line("ERR " + ("" + code) + ": " + detail)
+    if (siren) {
+        Tone_Error_Siren()
+    } else {
+        Tone_Warn_Beep()
+    }
+    
+    basic.showIcon(icon)
+    basic.showString(title)
     basic.pause(500)
-    basic.showString("CODE 999")
+    basic.clearScreen()
+    basic.showString(detail)
+    basic.pause(500)
+    basic.clearScreen()
+    basic.showString(fix_msg)
     basic.pause(500)
     basic.clearScreen()
 }
 
-function Tone_Warn_Beep() {
-    music.play(music.tonePlayable(262, music.beat(BeatFraction.Quarter)), music.PlaybackMode.UntilDone)
+function Error_2_users_logged_in_at_the_same_time() {
+    Show_Error_Screen(101, "Error has been detected", "Error: 2 Users are logged in", "Please restart the MicroBIT and Log IN with only one user", IconNames.Sad, true)
 }
 
 function Error_Root_User_Login() {
@@ -115,16 +125,12 @@ function Error_Root_User_Login() {
     basic.showString("Please login as a Root user for this easter egg because it needs Root level acces ")
 }
 
-function Is_Arthur_Active() {
-    return Arthur == 1 && Root == 0
+function User_system_glitched() {
+    Show_Error_Screen(103, "Error has been detected", "Error: The user system has glitched! No users found!", "Please restart or reset the MicroBIT", IconNames.Sad, true)
 }
 
-function Init_Subsystems_v1() {
-    
-    Bluetooth_Enabled = 0
-    Datalogger_Enabled = 0
-    Record_Event("SUBSYS_INIT", "v1.0 flags checked")
-    Broadcast_Serial_Line("[v1.0] Subsystems initialized")
+function Error_Virus() {
+    Show_Error_Screen(104, "Virus has been detected", "DATA may be irrecoverable", "Please Reset ur microbit to factory settings so u wont expose ur data or try restarting", IconNames.Sad, true)
 }
 
 function Error_Reflash_Required() {
@@ -155,12 +161,96 @@ function Error_Reflash_Required() {
     }
 }
 
-function Is_Root_Active() {
-    return Root == 1
+function Error_Memory_Low() {
+    
+    Error_Count += 1
+    Last_Error_Code = 201
+    Record_Event("ERR_201", "Low memory warning")
+    Broadcast_Serial_Line("ERR 201: Low RAM/Flash threshold warning")
+    Tone_Warn_Beep()
+    basic.showIcon(IconNames.Asleep)
+    basic.pause(400)
+    basic.showString("ERR 201: LOW MEM")
+    basic.pause(400)
+    basic.clearScreen()
 }
 
-function Tone_Error_Siren() {
-    music.play(music.createSoundExpression(WaveShape.Sine, 5000, 5000, 255, 255, 5000, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
+function Error_Bluetooth_Link() {
+    
+    Error_Count += 1
+    Last_Error_Code = 202
+    Record_Event("ERR_202", "Bluetooth link fault")
+    Broadcast_Serial_Line("ERR 202: Bluetooth UART/link unavailable")
+    Tone_Warn_Beep()
+    basic.showIcon(IconNames.Confused)
+    basic.pause(400)
+    basic.showString("ERR 202: BT LINK")
+    basic.pause(400)
+    basic.clearScreen()
+}
+
+function Error_Logger_Full() {
+    
+    Error_Count += 1
+    Last_Error_Code = 203
+    Record_Event("ERR_203", "Datalogger buffer full")
+    Broadcast_Serial_Line("ERR 203: Datalogger storage full")
+    Tone_Warn_Beep()
+    basic.showIcon(IconNames.Skull)
+    basic.pause(400)
+    basic.showString("ERR 203: LOG FULL")
+    basic.pause(400)
+    basic.clearScreen()
+}
+
+function Error_Permission_Denied() {
+    
+    Error_Count += 1
+    Last_Error_Code = 204
+    Record_Event("ERR_204", "Permission denied")
+    Broadcast_Serial_Line("ERR 204: Access denied for current user")
+    Tone_Warn_Beep()
+    basic.showIcon(IconNames.No)
+    basic.pause(400)
+    basic.showString("ERR 204: PERM DENIED")
+    basic.pause(400)
+    basic.clearScreen()
+}
+
+function Kernel_Panic_Dump() {
+    
+    Error_Count += 1
+    Last_Error_Code = 999
+    Record_Event("PANIC_999", "Kernel panic invoked")
+    Broadcast_Serial_Line("KERNEL PANIC 999: Halting non-root/invalid state")
+    Tone_Static_Burst()
+    basic.showIcon(IconNames.Skull)
+    basic.showString("KERNEL PANIC")
+    basic.pause(500)
+    basic.showString("CODE 999")
+    basic.pause(500)
+    basic.clearScreen()
+}
+
+//  ------------------------------------------------------------------------------
+//  USER & SYSTEM FUNCTIONS
+//  ------------------------------------------------------------------------------
+function Root_Login() {
+    
+    Root = 1
+    Arthur = 0
+    User_Session_Id += 1
+    Record_Event("LOGIN_ROOT", "Switched to Root")
+    Broadcast_Serial_Line("AUTH: User switched to ROOT")
+    basic.showString("Logging in")
+    basic.clearScreen()
+    basic.showString("Logged In")
+    basic.clearScreen()
+    basic.showString("User Root")
+    basic.clearScreen()
+    basic.showString("Welcome to MicroBIT OS")
+    basic.clearScreen()
+    Tone_Login_Chime()
 }
 
 function Switch_To_Arthur() {
@@ -177,37 +267,6 @@ function Switch_To_Arthur() {
     Tone_Ack_Beep()
 }
 
-function Tone_Halt_Alert() {
-    music.play(music.createSoundExpression(WaveShape.Sine, 3500, 1200, 255, 255, 1200, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
-}
-
-function Tone_Sound_Test() {
-    music.play(music.stringPlayable("C E B C5 F D A G ", 50), music.PlaybackMode.UntilDone)
-}
-
-function Should_Switch_Root(): boolean {
-    return input.buttonIsPressed(Button.B)
-}
-
-function Error_2_users_logged_in_at_the_same_time() {
-    
-    Error_Count += 1
-    Last_Error_Code = 101
-    Record_Event("ERR_101", "2 users logged in")
-    Broadcast_Serial_Line("ERR 101: Two users logged in simultaneously")
-    Tone_Error_Siren()
-    basic.showIcon(IconNames.Sad)
-    basic.showString("Error has been detected")
-    basic.pause(500)
-    basic.clearScreen()
-    basic.showString("Error: 2 Users are logged in")
-    basic.pause(500)
-    basic.clearScreen()
-    basic.showString("Please restart the MicroBIT and Log IN with only one user")
-    basic.pause(500)
-    basic.clearScreen()
-}
-
 function System_Diagnostics() {
     
     Diagnostic_Mode = 1
@@ -215,11 +274,11 @@ function System_Diagnostics() {
     Broadcast_Serial_Line("DIAG: Temp, light, errors, user state")
     basic.showString("DIAG")
     basic.pause(300)
-    basic.showString("T:" + ("" + ("" + input.temperature())) + "C")
+    basic.showString("T:" + ("" + input.temperature()) + "C")
     basic.pause(300)
-    basic.showString("L:" + ("" + ("" + input.lightLevel())))
+    basic.showString("L:" + ("" + input.lightLevel()))
     basic.pause(300)
-    basic.showString("E:" + ("" + ("" + Error_Count)))
+    basic.showString("E:" + ("" + Error_Count))
     basic.pause(300)
     if (Root == 1) {
         basic.showString("U:ROOT")
@@ -234,6 +293,53 @@ function System_Diagnostics() {
     Diagnostic_Mode = 0
 }
 
+function Check_Extension_Guard() {
+    
+    if (Extension_Conflict == 1) {
+        Reflash_Required = 1
+        Error_Reflash_Required()
+    }
+    
+}
+
+//  ------------------------------------------------------------------------------
+//  BOOLEAN CONDITION FUNCTIONS FOR `if`
+//  ------------------------------------------------------------------------------
+function Is_Dual_User_Conflict() {
+    return Arthur == 1 && Root == 1
+}
+
+function Is_User_State_Invalid() {
+    return Arthur < 0 || Root < 0 || Arthur == 0 && Root == 0
+}
+
+function Is_Virus_Condition() {
+    return Arthur + Root >= 2 && Error_Count >= 3
+}
+
+function Is_Root_Active() {
+    return Root == 1
+}
+
+function Is_Arthur_Active() {
+    return Arthur == 1 && Root == 0
+}
+
+function Should_Run_Diagnostics(): boolean {
+    return input.logoIsPressed()
+}
+
+function Should_Switch_Root(): boolean {
+    return input.buttonIsPressed(Button.B)
+}
+
+function Should_Trigger_EasterEgg(): boolean {
+    return input.buttonIsPressed(Button.AB)
+}
+
+//  ------------------------------------------------------------------------------
+//  EASTER EGG
+//  ------------------------------------------------------------------------------
 function EasterEgg() {
     
     Easter_Egg_Unlocked = 1
@@ -295,7 +401,7 @@ function EasterEgg() {
         . . # . .
         . . # . .
         . . # . .
-        . . # . .
+        # # # # #
         `)
     basic.showLeds(`
         # . . . .
@@ -401,72 +507,9 @@ function EasterEgg() {
     basic.clearScreen()
 }
 
-function Is_Virus_Condition() {
-    return Arthur + Root >= 2 && Error_Count >= 3
-}
-
-function Tone_Login_Chime() {
-    music.play(music.stringPlayable("- E A G F - C5 - ", 200), music.PlaybackMode.UntilDone)
-}
-
-function Should_Trigger_EasterEgg(): boolean {
-    return input.buttonIsPressed(Button.AB)
-}
-
-function Is_User_State_Invalid() {
-    return Arthur < 0 || Root < 0 || Arthur == 0 && Root == 0
-}
-
-function Error_Bluetooth_Link() {
-    
-    Error_Count += 1
-    Last_Error_Code = 202
-    Record_Event("ERR_202", "Bluetooth link fault")
-    Broadcast_Serial_Line("ERR 202: Bluetooth UART/link unavailable")
-    Tone_Warn_Beep()
-    basic.showIcon(IconNames.Confused)
-    basic.pause(400)
-    basic.showString("ERR 202: BT LINK")
-    basic.pause(400)
-    basic.clearScreen()
-}
-
-function Tone_Static_Burst() {
-    music.play(music.createSoundExpression(WaveShape.Noise, 2955, 276, 255, 255, 2000, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.UntilDone)
-}
-
-function Error_Memory_Low() {
-    
-    Error_Count += 1
-    Last_Error_Code = 201
-    Record_Event("ERR_201", "Low memory warning")
-    Broadcast_Serial_Line("ERR 201: Low RAM/Flash threshold warning")
-    Tone_Warn_Beep()
-    basic.showIcon(IconNames.Asleep)
-    basic.pause(400)
-    basic.showString("ERR 201: LOW MEM")
-    basic.pause(400)
-    basic.clearScreen()
-}
-
-function Root_Login() {
-    
-    Root = 1
-    Arthur = 0
-    User_Session_Id += 1
-    Record_Event("LOGIN_ROOT", "Switched to Root")
-    Broadcast_Serial_Line("AUTH: User switched to ROOT")
-    basic.showString("Logging in")
-    basic.clearScreen()
-    basic.showString("Logged In")
-    basic.clearScreen()
-    basic.showString("User Root")
-    basic.clearScreen()
-    basic.showString("Welcome to MicroBIT OS")
-    basic.clearScreen()
-    Tone_Login_Chime()
-}
-
+//  ------------------------------------------------------------------------------
+//  BOOT SEQUENCE
+//  ------------------------------------------------------------------------------
 function Boot_Sequence() {
     
     Root = 0
@@ -596,60 +639,60 @@ function Boot_Sequence() {
     basic.clearScreen()
     basic.showString("Testing LEDs")
     basic.showLeds(`
-        . # . . .
-        # # . . .
+        . # . . #
+        # # . . #
         . . . . .
-        . . . . .
+        . . # # .
         . . . . .
         `)
     basic.showLeds(`
         . . . # .
-        . . . # #
-        . . . . .
-        . . . . .
-        . . . . .
-        `)
-    basic.showLeds(`
-        . . . . .
-        . . . . .
+        . # . # #
+        . # . . .
         . . . . .
         # # . . .
-        . # . . .
-        `)
-    basic.showLeds(`
-        . . . . .
-        . . . . .
-        . . . . .
-        . . . # #
-        . . . # .
         `)
     basic.showLeds(`
         # . . . .
+        # . . # #
         . . . . .
-        . . # . .
-        . . . . .
-        . . . . .
-        `)
-    basic.showLeds(`
-        . . . . .
-        . . . . .
-        # . . . .
-        . . . # .
-        . . . . .
-        `)
-    basic.showLeds(`
-        . . . . .
+        # # . . .
         . # . . .
-        . . . . .
-        . . . . .
-        . . . . #
         `)
     basic.showLeds(`
+        # # . . .
         . . # . .
+        . . # . .
+        . . . # #
+        . . . # .
+        `)
+    basic.showLeds(`
+        # . . # .
+        # # . # .
+        # . # . #
+        # . . . #
+        . # # . .
+        `)
+    basic.showLeds(`
+        . # . # #
+        . . . # .
+        # # . . .
+        # . . # .
+        . # # . .
+        `)
+    basic.showLeds(`
+        . . # . #
+        . # . . #
+        # . . . #
+        . # # . .
+        # . . . #
+        `)
+    basic.showLeds(`
+        # . # . #
         . . # # .
         . # . # .
-        . # . . .
-        . . . . .
+        . # . . #
+        . . . # .
         `)
     basic.showLeds(`
         # . . . #
@@ -733,43 +776,6 @@ function Boot_Sequence() {
     Broadcast_Serial_Line("BOOT COMPLETE: MicroBIT OS v1.0 ready (user=Arthur)")
 }
 
-function Error_Permission_Denied() {
-    
-    Error_Count += 1
-    Last_Error_Code = 204
-    Record_Event("ERR_204", "Permission denied")
-    Broadcast_Serial_Line("ERR 204: Access denied for current user")
-    Tone_Warn_Beep()
-    basic.showIcon(IconNames.No)
-    basic.pause(400)
-    basic.showString("ERR 204: PERM DENIED")
-    basic.pause(400)
-    basic.clearScreen()
-}
-
-function Tone_Ack_Beep() {
-    music.play(music.tonePlayable(587, music.beat(BeatFraction.Eighth)), music.PlaybackMode.UntilDone)
-}
-
-function Tone_Ready_Chime() {
-    music.play(music.stringPlayable("A B C5 A B C5 B A ", 200), music.PlaybackMode.UntilDone)
-}
-
-let Loop_Cycles = 0
-let Uptime_Ticks = 0
-let System_Booted = 0
-let Easter_Egg_Unlocked = 0
-let Diagnostic_Mode = 0
-let Log_Counter = 0
-let Root = 0
-let Arthur = 0
-let Last_Error_Code = 0
-let Error_Count = 0
-let Datalogger_Enabled = 0
-let Bluetooth_Enabled = 0
-let Reflash_Required = 0
-let Safe_Mode = 0
-let User_Session_Id = 1001
 Boot_Sequence()
 basic.forever(function on_forever() {
     
@@ -824,8 +830,12 @@ basic.forever(function on_forever() {
     }
     
     if (Loop_Cycles % 500 == 0) {
-        Record_Event("HEARTBEAT", "Alive cycle " + ("" + ("" + Loop_Cycles)))
-        Broadcast_Serial_Line("HEARTBEAT cycle=" + ("" + ("" + Loop_Cycles)))
+        Record_Event("HEARTBEAT", "Alive cycle " + ("" + Loop_Cycles))
+        Broadcast_Serial_Line("HEARTBEAT cycle=" + ("" + Loop_Cycles))
+    }
+    
+    if (Is_Arthur_Active() || Is_Root_Active()) {
+        basic.showIcon(IconNames.Diamond)
     }
     
     basic.pause(50)

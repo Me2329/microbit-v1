@@ -50,7 +50,8 @@ A Linux-inspired mini operating system built in **MakeCode (Blocks & Python)** f
 ## Hardware Requirements
 
 - **BBC micro:bit V2.0** (required for built-in speaker, touch logo, and `datalogger` flash storage support).
-- **BBC micro:bit v1.0 with external modules** (for using the BBC micro:bit v1.0 u need external modules such as for bluetooth, built-in speaker, etc)
+- **BBC micro:bit v1.0 with external modules** (for using the BBC micro:bit v1.0 you need external modules such as for Bluetooth, speaker, etc.).
+
 ---
 
 ## Use as Extension
